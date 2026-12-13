@@ -1,4 +1,4 @@
-# 思络 SL-3000 (MT7981B + MT7976CN) · ImmortalWrt 25.12 云编译
+# 司络 SL-3000 (MT7981B + MT7976CN) · ImmortalWrt 25.12 云编译
 
 独立仓库，只编 SL-3000，不跟红米 AX6000 混。
 
