@@ -1,7 +1,7 @@
 # ============================================================================
 #  司络 SL-3000（MT7981B + MT7976CN）· 25.12 · MTK 闭源无线
 #  源码：chasey-dev/immortalwrt-mt798x-rebase（ImmortalWrt 25.12，内核 6.12）
-#  无线：MTK 闭源 mt_wifi 7.6.7.3（来自 tcpqueue/immortalwrt-openfi6c-25.12 的 package/mtk）
+#  无线：MTK 闭源 mt_wifi 7.6.7.3（chasey-dev 源码树自带的 package/mtk）
 #  结构：独立仓库即 compiler 仓库；源码克隆到 immortalwrt/
 #        dl+ccache 缓存、commit 作缓存 key、失败输出错误日志
 # ============================================================================
@@ -138,18 +138,15 @@ jobs:
           echo "=== files 目录 ==="
           find files -type f 2>/dev/null | sort || true
 
-      - name: 注入 MTK 闭源 WiFi 包（mt_wifi / conninfra / warp / wifi-profile）
+      - name: 校验源码自带 MTK 闭源 WiFi 包（不拷贝，用 chasey-dev 自带）
         run: |
           set -e
-          MTK_REF="${{ github.event.inputs.mtk_ref || '25.12' }}"
-          git clone -q --depth=1 --filter=blob:none --sparse \
-            -b "$MTK_REF" "https://github.com/${MTK_REPO}.git" /tmp/mtk-src
-          cd /tmp/mtk-src
-          git sparse-checkout set package/mtk
-          [ -d package/mtk/drivers/mt_wifi ] || { echo "::error::MTK 源缺 package/mtk/drivers/mt_wifi"; exit 1; }
-          cp -a package/mtk "$GITHUB_WORKSPACE/$SOURCE_DIR/package/"
-          echo "=== 已注入 package/mtk ==="
-          ls -la "$GITHUB_WORKSPACE/$SOURCE_DIR/package/mtk/drivers/"
+          cd "$SOURCE_DIR"
+          test -d package/mtk/drivers/mt_wifi  || { echo "::error::chasey-dev 源码缺 package/mtk/drivers/mt_wifi"; exit 1; }
+          test -d package/mtk/drivers/conninfra || { echo "::error::chasey-dev 源码缺 package/mtk/drivers/conninfra"; exit 1; }
+          test -f package/mtk/drivers/conninfra/Makefile || { echo "::error::缺 conninfra Makefile"; exit 1; }
+          echo "=== 源码自带 package/mtk ==="
+          ls -la package/mtk/drivers/
 
       - name: 更新并安装 feeds
         run: |
@@ -279,7 +276,7 @@ jobs:
             | --- | --- |
             | 源码 | `${{ github.event.inputs.source_repo || 'chasey-dev/immortalwrt-mt798x-rebase' }}` @ `${{ github.event.inputs.source_ref || '25.12' }}` |
             | 源码 commit | `${SOURCE_COMMIT}` |
-            | MTK 无线 | `mt_wifi 7.6.7.3`（`${MTK_REPO}` @ `${{ github.event.inputs.mtk_ref || '25.12' }}`） |
+            | MTK 无线 | `mt_wifi 7.6.7.3`（chasey-dev 自带 `package/mtk`） |
             | 构建时间 | `${{ steps.prep.outputs.date }}` |
 
             **刷入镜像**：`sl_3000-emmc-squashfs-sysupgrade.bin`（经 U-Boot + GPT 刷入，见仓库 README）。
