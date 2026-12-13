@@ -1,6 +1,6 @@
 # 司络 SL-3000 (MT7981B + MT7976CN) · ImmortalWrt 25.12 云编译
 
-独立仓库，只编 SL-3000，不跟红米 AX6000 混。
+暂无设备测试，独立仓库，只编 SL-3000。
 
 - **芯片**：MediaTek MT7981B（Filogic 820）+ MT7976CN（5G）
 - **存储**：1G RAM（按 512M 保守配置，首刷后 `free -m` 实测）+ 32M SPI NOR（BL2/U-Boot）+ 128G eMMC（系统）
