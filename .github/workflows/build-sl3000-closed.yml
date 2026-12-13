@@ -185,7 +185,7 @@ jobs:
           if [ -z "$JOBS" ]; then JOBS="$(nproc)"; fi
           echo "并行度: $JOBS"
           date
-          make -j"$JOBS"
+          make -j"$JOBS" V=sc
           date
 
       - name: 编译失败时输出错误日志
@@ -198,14 +198,14 @@ jobs:
           grep -rn -i -E "error:|Error [0-9]+|\*\*\* \[" logs/ 2>/dev/null | tail -80 || true
 
       - name: 保存源码包 dl/
-        if: success()
+        if: always()
         uses: actions/cache/save@v6
         with:
           path: immortalwrt/dl
           key: sl3000-closed-dl-${{ steps.clone.outputs.sha }}
 
       - name: 保存 ccache
-        if: success()
+        if: always()
         uses: actions/cache/save@v6
         with:
           path: immortalwrt/.ccache
