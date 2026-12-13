@@ -31,3 +31,35 @@ Actions → `Build SL-3000 (25.12)` → **Run workflow**，默认 `source_ref=25
 需要把 wuhanhao456/sl3000-openwrt 的适配文件补齐（详见 `devices/.../files/README.md` 与主 README 的「二进制」章节）：
 - `mt7981_eeprom_mt7976_dbdc.bin` → `devices/mediatek_filogic/diy/files/lib/firmware/mediatek/`
 - `spinor_fip_by.bin` / `mmcblk0_GPT_bydd.bin` / `nl_wr8103-sysbackup-ssh.bin` → 刷机用
+
+
+---
+
+# 闭源无线版（build-sl3000-closed）
+
+与上方开源自带 mt76 的版本**并存**，无线换成 **MTK 闭源 `mt_wifi 7.6.7.3`**，驱动包来自
+`tcpqueue/immortalwrt-openfi6c-25.12`（同基座 chasey-dev rebase、同内核 6.12、同芯片 MT7981B，已跑通）。
+
+## 与开源版差异
+
+| 项 | 开源版 | 闭源版 |
+| --- | --- | --- |
+| 无线驱动 | `kmod-mt7915e` + `kmod-mt7981-firmware` | `kmod-mt_wifi` 7.6.7.3 + `mt7981-fw-20260601` |
+| dts `&wifi` | `nvmem-cells = <&eeprom_factory_0>` + `band@0/band@1` | `compatible = "mediatek,wbsys"` + `mediatek,mtd-eeprom = <&factory_nor 0>` |
+| eeprom 读法 | 4 KiB nvmem cell | 整段 Factory mtd |
+| 设备包 | `kmod-mt7915e ...` | `kmod-mt_wifi warp luci-app-mtwifi-cfg ...` |
+| 额外步骤 | 无 | sparse clone tcpqueue → cp `package/mtk` 进源码树 |
+
+**注意**：开源版配置里的 `CONFIG_TARGET_DEVICE_PACKAGES_...=""` 会清空设备包（含 `kmod-mt7915e`），
+理论上开源版镜像里没有无线驱动。修法：删掉那行，或显式加 `CONFIG_PACKAGE_kmod-mt7915e=y` 等。
+
+## 文件
+
+- `config/sl3000-closed.config`
+- `scripts/add-sl3000-device-25.12-closed.sh`
+- `.github/workflows/build-sl3000-closed.yml`
+
+## 使用
+
+手动触发 `Build SL-3000 (25.12 · MTK 闭源)`（`source_ref=25.12`、`mtk_ref=25.12`）。
+`mt_wifi` 在 6.12 上靠 tcpqueue 的 `patches-7672/7673` 适配，编译失败时先看 `logs/` 里 `mt_wifi` 相关行。
