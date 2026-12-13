@@ -1,6 +1,6 @@
 # 司络 SL-3000 (MT7981B + MT7976CN) · ImmortalWrt 25.12 云编译
 
-暂无设备测试，独立仓库，只编 SL-3000。
+独立仓库，只编 SL-3000。开源版 + 闭源版两个 workflow 并存；**闭源版已编译成功**（见文末 release），待真机刷入实测。
 
 - **芯片**：MediaTek MT7981B（Filogic 820）+ MT7976CN（5G）
 - **存储**：1G RAM（按 512M 保守配置，首刷后 `free -m` 实测）+ 32M SPI NOR（BL2/U-Boot）+ 128G eMMC（系统）
@@ -37,8 +37,9 @@ Actions → `Build SL-3000 (25.12)` → **Run workflow**，默认 `source_ref=25
 
 # 闭源无线版（build-sl3000-closed）
 
-与上方开源自带 mt76 的版本**并存**，无线换成 **MTK 闭源 `mt_wifi 7.6.7.3`**，驱动包来自
-`tcpqueue/immortalwrt-openfi6c-25.12`（同基座 chasey-dev rebase、同内核 6.12、同芯片 MT7981B，已跑通）。
+与上方开源自带 mt76 的版本**并存**，无线换成 **MTK 闭源 `mt_wifi 7.6.7.3`**。
+驱动直接用 chasey-dev 源码树**自带的 `package/mtk`**（mt_wifi + conninfra + warp + wifi-profile），
+配置写法参照 `tcpqueue/immortalwrt-openfi6c-25.12`（同基座 chasey-dev rebase、同内核 6.12、同芯片 MT7981B，已跑通）。
 
 ## 与开源版差异
 
@@ -48,7 +49,7 @@ Actions → `Build SL-3000 (25.12)` → **Run workflow**，默认 `source_ref=25
 | dts `&wifi` | `nvmem-cells = <&eeprom_factory_0>` + `band@0/band@1` | `compatible = "mediatek,wbsys"` + `mediatek,mtd-eeprom = <&factory_nor 0>` |
 | eeprom 读法 | 4 KiB nvmem cell | 整段 Factory mtd |
 | 设备包 | `kmod-mt7915e ...` | `kmod-mt_wifi warp luci-app-mtwifi-cfg ...` |
-| 额外步骤 | 无 | sparse clone tcpqueue → cp `package/mtk` 进源码树 |
+| 额外步骤 | 无 | 无（直接用 chasey-dev 自带 `package/mtk`，不 sparse-clone 不 cp） |
 
 **注意**：开源版配置里的 `CONFIG_TARGET_DEVICE_PACKAGES_...=""` 会清空设备包（含 `kmod-mt7915e`），
 理论上开源版镜像里没有无线驱动。修法：删掉那行，或显式加 `CONFIG_PACKAGE_kmod-mt7915e=y` 等。
@@ -62,4 +63,8 @@ Actions → `Build SL-3000 (25.12)` → **Run workflow**，默认 `source_ref=25
 ## 使用
 
 手动触发 `Build SL-3000 (25.12 · MTK 闭源)`（`source_ref=25.12`、`mtk_ref=25.12`）。
-`mt_wifi` 在 6.12 上靠 tcpqueue 的 `patches-7672/7673` 适配，编译失败时先看 `logs/` 里 `mt_wifi` 相关行。
+
+✅ **已编译成功**（2026-12-13，run #4）。Release：`sl3000-closed-20261213-974dbf4-r4`
+刷机镜像 `immortalwrt-mediatek-filogic-sl_3000-emmc-squashfs-sysupgrade.bin`（17M）。
+manifest 实测：`kmod-mt_wifi 6.12.118.7.6.7.3` / `kmod-conninfra` / `kmod-warp` / `kmod-mediatek_hnat` / `wifi-dats` / `luci-app-mtwifi-cfg` 全 `[y]`。
+编译失败时先看 `logs/` 里 `mt_wifi` 相关行。
